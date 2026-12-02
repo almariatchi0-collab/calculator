@@ -1,29 +1,34 @@
-export type CategoryId = 'clothing' | 'shoes' | 'accessories';
-export type BadgeId = '' | 'new' | 'sale' | 'best';
-export type Filter = 'all' | CategoryId;
-export type OwnerTab = 'add' | 'manage' | 'settings';
+export type Category = 'all' | 'clothing' | 'shoes' | 'new';
 
 export interface Product {
   id: string;
   name: string;
-  category: CategoryId;
-  /** data URL (owner uploads) or "asset:<key>" for built-in sample images */
+  category: 'clothing' | 'shoes';
+  kind: string;
+  price: number;
+  oldPrice?: number;
   image: string;
-  price?: string;
-  sizes?: string;
-  description?: string;
-  badge?: BadgeId;
-  createdAt: number;
+  imagePosition?: string;
+  badge?: string;
+  sizes: string[];
+  description: string;
+  isNew?: boolean;
 }
 
-export type NewProduct = Omit<Product, 'id' | 'createdAt'>;
-
-export interface Settings {
+export interface StoreSettings {
   phone: string;
-  whatsapp: string;
-  hoursWeek: string;
-  hoursFriday: string;
-  facebook: string;
+  address: string;
   instagram: string;
-  passwordHash: string;
+  facebook: string;
+  pin: string;
+}
+
+export interface Review {
+  id: number;
+  name: string;
+  initials: string;
+  rating: number;
+  date: string;
+  text: string;
+  source: string;
 }

@@ -1,169 +1,68 @@
-import { useEffect, useState } from 'react';
-import { LayoutDashboard, Lock, MapPin, Menu, Phone, Star, X } from 'lucide-react';
-import Logo from './Logo';
-import { useStore } from '../context/StoreContext';
-import { STORE } from '../config';
-import { telHref } from '../lib/utils';
-import { useScrolled } from '../hooks/useUI';
+import { useState } from 'react';
+import { ArrowUpLeft, Heart, MapPin, Menu, Phone, Search, Upload, X } from 'lucide-react';
+import type { Category } from '../types';
+import { formatPhone } from '../data';
 
-const NAV = [
-  { id: 'home', label: 'الرئيسية' },
-  { id: 'about', label: 'من نحن' },
-  { id: 'collection', label: 'المجموعة' },
-  { id: 'reviews', label: 'آراء العملاء' },
-  { id: 'contact', label: 'اتصل بنا' },
-];
+interface Props {
+  phone: string;
+  favoritesCount: number;
+  onSearch: () => void;
+  onFavorites: () => void;
+  onOwner: () => void;
+  onCategory: (category: Category) => void;
+}
 
-export default function Header() {
-  const { settings, isOwner, openOwner } = useStore();
-  const scrolled = useScrolled(40);
+export default function Header({ phone, favoritesCount, onSearch, onFavorites, onOwner, onCategory }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('home');
+  const navigate = (id: string, category?: Category) => {
+    setActive(id);
+    setMenuOpen(false);
+    if (category) onCategory(category);
+    document.getElementById(id === 'clothing' || id === 'shoes' ? 'collection' : id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    NAV.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const close = () => setMenuOpen(false);
-    window.addEventListener('resize', close);
-    return () => window.removeEventListener('resize', close);
-  }, []);
-
-  const tel = telHref(settings.phone);
-  const solid = scrolled || menuOpen;
-
-  return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      {/* Top info bar — phone always visible */}
-      <div
-        className={`overflow-hidden bg-ivory text-ink transition-[max-height] duration-500 ease-out ${scrolled ? 'max-h-0' : 'max-h-12'}`}
-      >
-        <div className="container-x flex h-10 items-center justify-between gap-4 text-[13px]">
-          <a href={tel} className="flex items-center gap-2 font-medium transition-colors hover:text-gold-700">
-            <Phone className="size-3.5" />
-            <span className="hidden sm:inline">هاتف المحل:</span>
-            <span dir="ltr" className="font-bold tracking-wide">
-              {settings.phone}
-            </span>
-          </a>
-          <span className="hidden items-center gap-1.5 text-ink/65 md:flex">
-            <MapPin className="size-3.5" />
-            <span>
-              <span dir="ltr">{STORE.plusCode}</span>، {STORE.city}، {STORE.country}
-            </span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Star className="size-3.5 fill-gold-600 text-gold-600" />
-            <b>{STORE.rating}</b>
-            <span className="text-ink/60">
-              <span className="hidden sm:inline">على Google · </span>({STORE.reviewsCount} تقييمًا)
-            </span>
-          </span>
-        </div>
+  return <>
+    <div className="announcement">
+      <div className="container announcement-inner">
+        <span className="announcement-location"><MapPin size={13} /> فروع في عدة ولايات جزائرية</span>
+        <span className="announcement-message">أناقة استثنائية. تفاصيل تصنع الفرق.</span>
+        <a href={`tel:${phone}`} className="announcement-phone"><Phone size={12} /><span dir="ltr">{formatPhone(phone)}</span><ArrowUpLeft size={12} /></a>
       </div>
-
-      {/* Main navigation */}
-      <div
-        className={`transition-all duration-500 ${solid ? 'border-b border-white/5 bg-ink/90 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl' : 'border-b border-transparent bg-gradient-to-b from-ink/80 to-transparent'}`}
-      >
-        <nav className="container-x flex h-[72px] items-center justify-between gap-4" aria-label="القائمة الرئيسية">
-          <Logo />
-
-          <ul className="hidden items-center gap-8 lg:flex">
-            {NAV.map((n) => (
-              <li key={n.id}>
-                <a
-                  href={`#${n.id}`}
-                  className={`group relative py-2 text-[15px] transition-colors duration-300 ${active === n.id ? 'text-ivory' : 'text-ivory/60 hover:text-ivory'}`}
-                >
-                  {n.label}
-                  <span
-                    className={`absolute -bottom-0.5 right-0 h-px bg-gold-400 transition-all duration-500 ${active === n.id ? 'w-full' : 'w-0 group-hover:w-full'}`}
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-2">
-            <a href={tel} className="btn btn-sm btn-gold-outline hidden md:inline-flex">
-              <Phone />
-              <span dir="ltr" className="font-bold tracking-wide">
-                {settings.phone}
-              </span>
-            </a>
-            <button
-              type="button"
-              onClick={() => openOwner()}
-              className={`btn btn-sm ${isOwner ? 'btn-gold' : 'btn-ghost'}`}
-              title="خاص بصاحب المحل: إضافة صور الملابس والأحذية"
-            >
-              {isOwner ? <LayoutDashboard /> : <Lock />}
-              <span className="hidden sm:inline">{isOwner ? 'لوحة التحكم' : 'صاحب المحل'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="icon-btn lg:hidden"
-              aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
+    </div>
+    <header className="site-header">
+      <div className="container header-inner">
+        <a href="#home" className="brand" aria-label="حبيب الزوالي - الرئيسية" onClick={() => setActive('home')}>
+          <span className="brand-mark">HZ<span>.</span></span>
+          <span className="brand-text"><strong>حبيب الزوالي</strong><small>MEN’S WEAR · ALGERIA</small></span>
+        </a>
+        <nav className="desktop-nav" aria-label="القائمة الرئيسية">
+          <button className={active === 'home' ? 'active' : ''} onClick={() => navigate('home')}>الرئيسية</button>
+          <button className={active === 'clothing' ? 'active' : ''} onClick={() => navigate('clothing', 'clothing')}>الملابس</button>
+          <button className={active === 'shoes' ? 'active' : ''} onClick={() => navigate('shoes', 'shoes')}>الأحذية</button>
+          <button className={active === 'about' ? 'active' : ''} onClick={() => navigate('about')}>عن المتجر</button>
+          <button className={active === 'reviews' ? 'active' : ''} onClick={() => navigate('reviews')}>آراء العملاء</button>
+          <button className={active === 'contact' ? 'active' : ''} onClick={() => navigate('contact')}>تواصل معنا</button>
         </nav>
-
-        {/* Mobile menu */}
-        <div
-          className={`overflow-hidden transition-[max-height] duration-500 ease-out lg:hidden ${menuOpen ? 'max-h-[85vh]' : 'max-h-0'}`}
-        >
-          <div className="container-x pb-8 pt-2">
-            <ul className="divide-y divide-white/5 border-y border-white/5">
-              {NAV.map((n) => (
-                <li key={n.id}>
-                  <a
-                    href={`#${n.id}`}
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex items-center justify-between py-4 font-display text-lg ${active === n.id ? 'text-gold-300' : 'text-ivory/80'}`}
-                  >
-                    {n.label}
-                    <span className="h-px w-6 bg-current opacity-40" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 grid gap-3">
-              <a href={tel} className="btn btn-light w-full">
-                <Phone /> اتصل بنا:
-                <span dir="ltr" className="font-bold">
-                  {settings.phone}
-                </span>
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  openOwner();
-                }}
-                className="btn btn-ghost w-full"
-              >
-                {isOwner ? <LayoutDashboard /> : <Lock />}
-                {isOwner ? 'لوحة التحكم' : 'دخول صاحب المحل'}
-              </button>
-            </div>
-          </div>
+        <div className="header-actions">
+          <button className="icon-button" onClick={onSearch} aria-label="البحث عن منتج"><Search size={20} strokeWidth={1.6} /></button>
+          <button className="icon-button favorites-header" onClick={onFavorites} aria-label={`المفضلة، ${favoritesCount} منتجات`}><Heart size={20} strokeWidth={1.6} />{favoritesCount > 0 && <span className="count-badge">{favoritesCount}</span>}</button>
+          <a className="header-contact" href={`tel:${phone}`}><Phone size={14} /><span>تواصل معنا</span></a>
+          <span className="action-divider" />
+          <button className="owner-button" onClick={onOwner}><Upload size={15} /><span>لوحة المالك</span></button>
+          <button className="icon-button mobile-menu-button" aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </div>
+      {menuOpen && <nav className="mobile-nav" aria-label="قائمة الجوال">
+        <button onClick={() => navigate('home')}>الرئيسية</button>
+        <button onClick={() => navigate('clothing', 'clothing')}>الملابس</button>
+        <button onClick={() => navigate('shoes', 'shoes')}>الأحذية</button>
+        <button onClick={() => navigate('about')}>عن المتجر</button>
+        <button onClick={() => navigate('reviews')}>آراء العملاء</button>
+        <button onClick={() => navigate('contact')}>تواصل معنا</button>
+        <button onClick={() => { setMenuOpen(false); onFavorites(); }}>المفضلة ({favoritesCount})</button>
+        <button onClick={() => { setMenuOpen(false); onOwner(); }}>لوحة المالك</button>
+      </nav>}
     </header>
-  );
+  </>;
 }
