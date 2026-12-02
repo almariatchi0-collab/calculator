@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #141414;
+  --color-ink-soft: #1d1d1d;
+  --color-ivory: #f5f2ec;
+  --color-ivory-dark: #e9e4d8;
+  --color-gold: #c8aa78;
+  --color-gold-light: #dcc7a1;
+
+  --font-body: "Tajawal", system-ui, sans-serif;
+  --font-display: "El Messiri", "Tajawal", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ivory font-body text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: #c8aa78;
+    color: #141414;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anim-in {
+  opacity: 0;
+  animation: fade-up 0.9s cubic-bezier(0.2, 0.65, 0.25, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-in {
+    animation: none;
+    opacity: 1;
+  }
+}
